@@ -2,29 +2,36 @@
 # Indent multi-line paragraphs by two spaces; store picture_names and ics_file in this folder.
 
 [session]
-title: Surface subsidence
+title: Ground deformation, causes and effects
 date: 08 February 2027
 time: 16:00 (CET)
 summary:
 ics_file: session_02.ics
 
 [overview]
-question: 
-description: 
+question: From a grain moving to a building collapsing: what drives ground deformation and how is it transmitted to infrastructure?
+description: Ground subsidence and collapses are observed at local scales, affecting areas of a few metres, but also at much larger scale, extending over several kilometres. Where they occur, these deformation processes can cause permanent loss of ground elevation, increased flood risks, infrastructure damage, and threats to human safety and natural ecosystems. In recent decades, increasingly accurate and widely available space-geodetic measurements techniques, such as GNSS and satellite gravimetry, have improved our ability to observe and analyse ground deformation over large areas and across a range of timescales. The time-resolved measurements of horizontal and vertical ground displacements collected are being used to study the sources and mechanisms responsible for these movements. In particular, comparing observed deformation patterns with predictions from elastic deformation models provides a means of investigating the processes and parameters that control ground deformation. At more local scales, understanding how ground deformation can then be transmitted to buried and surface infrastructure is critical for assessing potential damage and managing associated risks. This session brings together complementary perspectives on ground deformation, from its consequences for buried infrastructure, investigated through the bending response of pipelines to ground movements, to its causes, explored through the analysis of the driving forces behind poroelastic deformation of the crust, using satellite data.
 
 
 [speaker1]
 name: Dr. Mariam Joundi
 institution: GéoRessources, Université de Lorraine, CNRS
-title: Title soon
-abstract: Abstract will soon be available.
-short_bio: Short bio will soon be available. 
+title: Risk assessment of buried steel pipelines subjected to localized ground subsidence
+abstract: Buried gas pipelines extend over long distances across diverse geological and geotechnical environments, making them particularly vulnerable to ground movements, including localized subsidence. Such movements can induce significant stresses and deformations in pipelines, potentially compromising their structural integrity. Assessing their vulnerability is therefore essential to ensure the safety and reliability of gas transportation networks.
+This presentation focuses on the mechanical behavior and vulnerability assessment of buried steel pipelines subjected to localized ground subsidence. A three-dimensional finite-element modelling approach is developed and supported by experimental investigations to study soil–pipeline interaction. A parametric study involving 1,080 numerical simulations is conducted to evaluate the influence of soil properties, pipeline characteristics, and subsidence geometry on the structural response. Based on these results, predictive meta-models are developed to estimate curvature transmission, maximum axial and shear stresses, and cross-sectional ovalisation.
+These models are subsequently integrated into a probabilistic framework using Monte Carlo simulations to account for uncertainties in the governing parameters and estimate the probability of pipeline failure. Fragility curves, surfaces, and maps are established to assess the influence of subsidence characteristics and pipeline configurations on failure probability.
+The proposed methodology provides an efficient framework for evaluating the vulnerability of buried pipelines and supporting risk-informed infrastructure management. 
+short_bio: Mariam Joundi is a postdoctoral researcher at the GeoRessources laboratory, Université de Lorraine, France, where she also obtained her PhD. Her research focuses on soil–structure interaction, particularly the behaviour of buried steel pipelines subjected to ground subsidence, and more recently, the effects of sinkholes on buildings. Her work combines three-dimensional numerical modelling, predictive formulations, and probabilistic approaches to investigate structural behavior, assess vulnerability, and evaluate the reliability of infrastructure exposed to ground movements.
 picture_name: mariam_joundi.png
 
 [speaker2]
 name: Dr. Kristel Chanard
 institution: Université Paris Cité, IPGP, CNRS, IGN
-title: Title soon
-abstract: Abstract will soon be available.
-short_bio: Short bio will soon be available. 
+title: From poroelastic deformation to irreversible aquifer compaction: insights from satellite geodesy
+abstract: Fluid pressure variations in the subsurface induce deformation of geological formations through hydromechanical coupling. In aquifer systems, groundwater extraction increases effective stress, potentially driving a transition from reversible poroelastic deformation to irreversible compaction. Characterizing this transition and identifying the conditions under which it occurs at large scale remain major challenges.
+
+In this talk, I will present how satellite geodetic observations, combined with groundwater level measurements, can be used to investigate the mechanical behaviour of aquifer systems at regional scales. Focusing on California’s Sacramento Valley, I will show how the joint analysis of InSAR, GNSS and hydrological observations reveals an abrupt transition from predominantly elastic, reversible deformation to irreversible compaction during the 2020–2022 drought.
+
+These observations provide a unique opportunity to investigate to image and discuss the mechanisms governing the onset of permanent deformation in heterogeneous porous media at large scale. More broadly, this study illustrates the potential of satellite geodesy to probe subsurface mechanical processes, assess the vulnerability of groundwater resources to irreversible storage capacity loss, and in turn, inform their sustainable management in the face of increasing water demand and recurring droughts.
+short_bio: Kristel Chanard is a research scientist at the Institut national de l'information géographique et forestière (IGN) and the Institut de Physique du Globe de Paris (IPGP). She holds a PhD in geophysics from École normale supérieure and was a postdoctoral researcher at the University of Lausanne. Her research focuses on the interactions between the solid Earth and the water cycle. She combines space geodetic observations with physical modelling to investigate solid Earth deformation induced by water redistribution, from local to global scales. She has received several scientific awards, including the 2024 CNRS Bronze Medal and the 2025 Irène Joliot-Curie Award.
 picture_name: kristel_chanard.png
