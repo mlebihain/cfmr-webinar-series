@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CFMR Webinar Series — Email builder</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+<script defer src="assets/js/session-data.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3f5;color:#131A3F;font:15px/1.5 Arial,Helvetica,sans-serif}.toolbar{max-width:980px;margin:auto;padding:24px 20px}.toolbar h1{font-size:23px;margin:0 0 5px}.toolbar p{margin:0 0 14px}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.field{flex:1;min-width:220px}label{font-size:13px;font-weight:bold}select{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #738189;background:white;color:#131A3F;font:inherit}button{cursor:pointer;background:#131A3F;color:white;border:1px solid #131A3F;padding:10px 14px;font:700 14px Arial}button.secondary{color:#131A3F;background:white}button:disabled{opacity:.45;cursor:default}.options{display:flex;gap:20px;flex-wrap:wrap;margin:15px 0}.status{min-height:23px;font-size:13px;margin:8px 0}.subject{font-size:13px;overflow-wrap:anywhere;margin:12px 0}iframe{display:block;width:100%;max-width:980px;min-height:700px;border:0;margin:0 auto 30px;background:white}textarea{width:100%;min-height:160px;font:12px/1.5 monospace;padding:10px}summary{cursor:pointer}
+</style>
+</head>
+<body>
+<main class="toolbar">
+<h1>CFMR Webinar Series · Email builder</h1><p>Select a session, then copy the formatted announcement into your email composer.</p>
+<div class="controls"><div class="field"><label for="session">Session</label><select id="session" disabled><option>Loading programme…</option></select></div><button id="copy" disabled>Copy formatted email</button><button id="download" class="secondary" disabled>Download HTML</button><button id="copy-subject" class="secondary" disabled>Copy subject</button></div>
+<div class="options"><label><input id="bios" type="checkbox"> Include speaker biographies</label><label><input id="abstracts" type="checkbox"> Include presentation abstracts</label></div>
+<div id="subject" class="subject"></div><div id="status" class="status" role="status" aria-live="polite"></div>
+<details><summary>HTML source (for an email HTML editor)</summary><textarea id="source" readonly aria-label="Email HTML source"></textarea></details>
+</main><iframe id="preview" title="Email preview"></iframe>
+<script>
+window.addEventListener('DOMContentLoaded', async () => {
+'use strict';
+// Change this only if the published site moves. Never export localhost URLs.
+const PUBLIC_ROOT = new URL('https://mlebihain.github.io/cfmr-webinar-series/');
+const LOCAL_ROOT = new URL('./', location.href);
+const $ = id => document.getElementById(id);
+const {load,filename,externalUrl}=window.CFMR_DATA;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=v=>String(v||'').trim();
+const confirmed=v=>clean(v)&&!/^(?:abstract|short bio|biography)\s+will soon be available\.?$/i.test(clean(v));
+const css=getComputedStyle(document.documentElement);
+const color=(k,f)=>/^#[0-9a-f]{6}$/i.test(css.getPropertyValue(k).trim())?css.getPropertyValue(k).trim():f;
+const navy=color('--cfmr-midnight','#131A3F'),marine=color('--cfmr-marine','#273462'),orange=color('--cfmr-light-orange','#F19C48'),beige=color('--cfmr-beige','#F9D9B3');
+const font='Arial,Helvetica,sans-serif', body=`font-family:${font};font-size:15px;line-height:23px;color:${navy};`;
+const label=t=>`<p style="font-family:${font};font-size:12px;line-height:18px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:${marine};margin:0 0 12px;">${esc(t)}</p>`;
+const p=(v,style=body)=>clean(v).split(/\n\s*\n/).filter(Boolean).map(t=>`<p style="${style}margin:0 0 12px;">${esc(t).replace(/\n/g,' ')}</p>`).join('');
+const row=(content,pad='28px 30px',bg='#FFFFFF')=>`<tr><td bgcolor="${bg}" style="background-color:${bg};padding:${pad};${body}">${content}</td></tr>`;
+const link=(url,t,c=marine)=>`<a href="${esc(url)}" style="font-family:${font};font-size:14px;line-height:21px;font-weight:bold;color:${c};text-decoration:underline;">${esc(t)}</a>`;
+const table=content=>`<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">${content}</table>`;
+const button=(url,t)=>`<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td bgcolor="${orange}" style="background-color:${orange};padding:13px 18px;"><a href="${esc(url)}" style="font-family:${font};font-size:15px;line-height:21px;font-weight:bold;color:${navy};text-decoration:none;">${esc(t)}</a></td></tr></table>`;
+let current,about,exported='',subject='',token=0;
+function render(root){
+ const {slug,data}=current,s=data.session,email=data.email||{},w=about.webinar||{};
+ const url=path=>new URL(path,root).href,folder=`sessions/${slug}/`,page=url(folder),ics=filename(s.ics_file),num=/^session_(\d+)$/i.exec(slug)?.[1];
+ const when=[clean(s.date),clean(s.time)].filter(Boolean).join(' · ');
+ const speakers=Object.keys(data).filter(k=>/^speaker\d+$/.test(k)).sort((a,b)=>Number(a.slice(7))-Number(b.slice(7))).map(k=>data[k]);
+ let rows=row(table(`<tr><td width="70" valign="middle" style="padding-right:14px;"><img src="${esc(url('assets/images/webinar-logo.png'))}" width="56" alt="CFMR logo" style="display:block;width:56px;height:auto;border:0;"></td><td valign="middle" style="font-family:${font};font-size:20px;line-height:24px;font-weight:bold;color:#FFFFFF;">CFMR Webinar Series<br><span style="font-size:11px;line-height:16px;font-weight:normal;color:#FFFFFF;">By the Comité Français de Mécanique des Roches</span></td></tr>`)+table(`<tr><td style="padding-top:26px;font-family:${font};font-size:12px;line-height:18px;font-weight:bold;letter-spacing:1px;color:${orange};">${num?'SESSION '+num:'WEBINAR'}</td></tr><tr><td style="padding-top:8px;font-family:${font};font-size:36px;line-height:40px;font-weight:bold;letter-spacing:-.7px;color:#FFFFFF;">${esc(s.title)}</td></tr>${when?`<tr><td style="padding-top:19px;font-family:${font};font-size:18px;line-height:25px;font-weight:bold;color:${beige};">${esc(when)}</td></tr>`:''}<tr><td style="padding-top:22px;">${button(page,'View session details →')}</td></tr>${ics&&/\.ics$/i.test(ics)?`<tr><td style="padding-top:13px;">${link(url(folder+ics),'Add to calendar (.ics)','#FFFFFF')}</td></tr>`:''}`),'26px 30px 32px',navy);
+ // Email-specific introduction: inline bold header, then the content in the same paragraph.
+ if(clean(email.header)||clean(email.content)){
+  const paragraphs=clean(email.content).split(/\n\s*\n/).filter(Boolean);
+  const header=clean(email.header)?`<strong style="font-weight:bold;">${esc(clean(email.header)).replace(/\n/g,' ')}</strong>`:'';
+  const first=paragraphs.shift()||'';
+  rows+=row(`<p style="${body}margin:0 0 12px;">${header}${header&&first?' ':''}${esc(first).replace(/\n/g,' ')}</p>`+p(paragraphs.join('\n\n')),'28px 30px 16px');
+ }
+ if(speakers.length){
+  rows+=row(label('Speakers & presentations')+`<p style="font-family:${font};font-size:25px;line-height:30px;font-weight:bold;color:${navy};margin:0;">${speakers.length===2?'Two perspectives':'Meet the speakers'}</p>`,'18px 30px 0');
+  for(const sp of speakers){const pic=filename(sp.picture_name);
+   rows+=row(table(`<tr><td colspan="${pic?2:1}" height="3" bgcolor="${beige}" style="background-color:${beige};font-size:1px;line-height:3px;">&nbsp;</td></tr><tr>${pic?`<td width="100" valign="top" style="width:100px;padding:16px 13px 0 0;"><img src="${esc(url(folder+pic))}" width="87" alt="${esc(sp.name||'Speaker')}" style="display:block;width:87px;height:auto;border:0;"></td>`:''}<td valign="top" style="padding-top:16px;${body}">${p(sp.name||'Speaker to be announced',`font-family:${font};font-size:19px;line-height:24px;font-weight:bold;color:${navy};`)}${p(sp.institution,`font-family:${font};font-size:13px;line-height:18px;color:${marine};`)}${p(sp.title,`font-family:${font};font-size:16px;line-height:22px;font-weight:bold;color:${navy};`)}</td></tr>`)+($('abstracts').checked&&confirmed(sp.abstract)?label('Presentation abstract')+p(sp.abstract):'')+($('bios').checked&&confirmed(sp.short_bio)?label('Short biography')+p(sp.short_bio):''),'18px 30px 0');
+  }
+  rows+=row(link(page+'#session-speakers','Learn more about the session on our website →'),'12px 30px 30px');
+ }
+ // Match shared-about.js and the website's About the webinar section.
+ const mix=(a,b,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*f+parseInt(b.slice(i,i+2),16)*(1-f)).toString(16).padStart(2,'0')).join('');
+ const gray=color('--cfmr-gray','#738189'),rust=color('--cfmr-dark-orange','#C56F45'),rustWash=mix(beige,'#FFFFFF',.38),textBody=mix(navy,gray,.83);
+ // Hybrid columns wrap naturally on narrow email clients; Outlook gets fixed table cells.
+ const columns=(items,widths)=>`<div style="font-size:0;text-align:left;"><!--[if mso]><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><![endif]-->${items.map((item,i)=>`<!--[if mso]><td width="${widths[i]}" valign="top"><![endif]--><div style="display:inline-block;width:100%;max-width:${widths[i]}px;vertical-align:top;text-align:left;${body}">${item}</div><!--[if mso]></td><![endif]-->`).join('')}<!--[if mso]></tr></table><![endif]--></div>`;
+ const action=(title,destination,primary)=>{const href=externalUrl(destination),fg=primary?'#FFFFFF':navy,bg=primary?rust:'#FFFFFF',border=primary?rust:gray;const style=`display:block;font-family:${font};font-size:13px;line-height:18px;font-weight:bold;color:${fg};text-align:center;text-decoration:none;padding:11px 12px;`;return `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 10px;"><tr><td bgcolor="${bg}" style="background-color:${bg};border:1px solid ${border};">${href?`<a href="${esc(href)}" style="${style}">${esc(title)}</a>`:`<span style="${style}">${esc(title)}</span>`}</td></tr></table>`;};
+ if(clean(w.description)){
+  const heading=`<div style="padding:0 18px 18px 0;"><img src="${esc(url('assets/images/webinar-logo.png'))}" width="116" alt="CFMR Webinar Series logo" style="display:block;width:116px;height:auto;border:0;margin:0 0 16px;"><h2 style="font-family:${font};font-size:25px;line-height:29px;font-weight:bold;letter-spacing:-.7px;color:${navy};margin:0;">About the<br>webinar</h2></div>`;
+  const actions=`<div style="padding-top:10px;">${action('Subscribe to the newsletter',w.newsletter_url,true)}${action('Watch the previous sessions on YouTube',w.youtube_url,false)}</div>`;
+  const copy=p(clean(w.description).split(/\n\s*\n/)[0],`font-family:${font};font-size:14px;line-height:23px;color:${textBody};`)+actions;
+  rows+=row(columns([heading,copy],[150,430]),'30px 30px 24px',rustWash);
+ }
+ rows+=row(`<p style="font-family:${font};font-size:12px;line-height:19px;color:${navy};margin:0;">CFMR · Comité Français de Mécanique des Roches${externalUrl(about.cfmr?.website_url)?'<br>'+link(externalUrl(about.cfmr.website_url),'cfmr-roches.org'):''}</p>`,'20px 30px');
+ return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#FFFFFF" style="width:100%;border-collapse:collapse;background-color:#FFFFFF;"><tr><td align="center" style="padding:0;"><!--[if mso]><table role="presentation" width="640" align="center" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]--><table role="presentation" width="100%" align="center" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:640px;border-collapse:collapse;table-layout:fixed;text-align:left;">${rows}</table><!--[if mso]></td></tr></table><![endif]--></td></tr></table>`;
+}
+const documentHTML=f=>`<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head><body style="margin:0;padding:0;background-color:#FFFFFF;">${f}</body></html>`;
+function enable(on){for(const id of ['copy','download','copy-subject'])$(id).disabled=!on;}
+function refresh(){if(!current||!about)return;subject=`CFMR Webinar Series · ${current.data.session.title}${current.data.session.date?' · '+current.data.session.date:''}`;$('subject').textContent='Subject: '+subject;exported=render(PUBLIC_ROOT);$('source').value=exported;$('preview').srcdoc=documentHTML(render(LOCAL_ROOT));enable(true);}
+$('preview').addEventListener('load',()=>{const doc=$('preview').contentDocument;if(doc){const fit=()=>{$('preview').style.height=Math.max(700,doc.body.scrollHeight+10)+'px';};fit();doc.querySelectorAll('img').forEach(im=>im.addEventListener('load',fit));}});
+async function selectSession(){const t=++token,slug=$('session').value;current=null;exported='';subject='';$('source').value='';$('subject').textContent='';$('preview').srcdoc='';enable(false);$('status').textContent='Loading session…';try{const data=await load(`sessions/${slug}/session.txt`);if(t!==token)return;current={slug,data};refresh();const u=new URL(location.href);u.searchParams.set('session',slug);history.replaceState(null,'',u);$('status').textContent='Ready. Copied email images and links use the public website URL.';}catch(err){if(t===token)$('status').textContent='Unable to load session: '+err.message;}}
+$('session').addEventListener('change',selectSession);$('bios').addEventListener('change',refresh);$('abstracts').addEventListener('change',refresh);
+$('copy').addEventListener('click',async()=>{const div=document.createElement('div');div.innerHTML=exported;const plain=div.textContent;try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([exported],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);$('status').textContent='Formatted email copied. Paste into your email composer.';}catch{const area=document.createElement('div');area.contentEditable='true';area.style.cssText='position:fixed;left:-10000px;top:0;width:640px';area.innerHTML=exported;document.body.append(area);const range=document.createRange();range.selectNodeContents(area);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);let ok=false;try{ok=document.execCommand('copy');}catch{}sel.removeAllRanges();area.remove();$('status').textContent=ok?'Formatted email copied. Paste into your email composer.':'Clipboard blocked. Download HTML or copy the source into an HTML editor.';}});
+$('copy-subject').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(subject);$('status').textContent='Subject copied.';}catch{$('status').textContent='Clipboard blocked. Select and copy the subject above.';}});
+$('download').addEventListener('click',()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([documentHTML(exported)],{type:'text/html;charset=utf-8'}));a.href=u;a.download=`${current.slug}-email.html`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
+try{const [programme,shared]=await Promise.all([fetch('sessions/programme.txt',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Programme HTTP '+r.status);return r.text();}),load('content/about.txt',{requireSession:false})]);about=shared;const slugs=[...new Set(programme.split(/\r?\n/).map(x=>x.trim()).filter(x=>/^[a-zA-Z0-9_-]+$/.test(x)))];if(!slugs.length)throw Error('No sessions in programme.txt');const entries=await Promise.all(slugs.map(async slug=>{try{return {slug,title:(await load(`sessions/${slug}/session.txt`)).session.title};}catch{return {slug,title:'(unavailable)'};}}));$('session').replaceChildren(...entries.map(({slug,title})=>new Option(`${slug} — ${title}`,slug)));const requested=new URLSearchParams(location.search).get('session');if(slugs.includes(requested))$('session').value=requested;$('session').disabled=false;await selectSession();}catch(err){$('status').textContent='Unable to initialise: '+err.message+' Open email.html through GitHub Pages or a local HTTP server.';}
+});
+</script></body></html>

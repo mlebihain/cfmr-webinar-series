@@ -8,6 +8,10 @@ time: 16:00 (CET)
 summary:
 ics_file: session_01.ics
 
+[email]
+header: How can we engineer and manage geological reservoirs for efficient and reliable hydrogen production and storage?
+content: Join us for the first session of the CFMR Webinar Series, with two complementary perspectives on hydrogen in the subsurface: the engineering of reservoirs for geological hydrogen production and the long-term mechanical behaviour of porous rocks during storage. Dr. Zhaochen Xu (Laboratoire Navier) and Dr. Florian Osselin (VEMA Hydrogen) will discuss the challenges of understanding and managing changes in reservoir properties during operation.
+
 [overview]
 question: How can we engineer and manage geological reservoirs for efficient and reliable hydrogen production and storage?
 description: Producing and storing hydrogen underground gives new challenges to reservoir engineering. In both cases, what happens in the reservoir during operation can change the properties of the rock and, in turn, affect reservoir performance. In geological hydrogen production, reactions between fluids and rocks generate hydrogen but can also change the permeability of the formation, making it more difficult to maintain fluid circulation and production. In underground hydrogen storage, repeated injection and withdrawal cycles change the stress conditions in the rock and can lead to permanent deformation over time. Understanding and predicting these changes is crucial for the long-term operation of these systems. This session brings together two complementary perspectives on these challenges: the engineering of reservoirs for geological hydrogen production and the study of how porous rocks deform under repeated loading.

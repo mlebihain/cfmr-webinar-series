@@ -12,6 +12,9 @@ ics_file: session_03.ics
 question: 
 description: 
 
+[email]
+header:
+content:
 
 [speaker1]
 name: Dr. Gabriel Meyer
